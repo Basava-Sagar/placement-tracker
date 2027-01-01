@@ -6,6 +6,7 @@ const applicationSchema = new mongoose.Schema(
     drive: { type: mongoose.Schema.Types.ObjectId, ref: 'Drive', required: true },
     student: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
     status: { type: String, enum: STATUSES, default: 'Applied' },
+    statusHistory: { type: [{ type: String, enum: STATUSES }], default: [] },
   },
   { timestamps: true },
 );

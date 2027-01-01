@@ -55,7 +55,24 @@ router.patch('/:id/status', async (req, res) => {
   // Filtering on the old status stops two simultaneous updates from both succeeding.
   const updated = await Application.findOneAndUpdate(
     { _id: application._id, status: application.status },
-    { status },
+    { $set: { status }, $push: { statusHistory: application.status } },
+    { returnDocument: 'after' },
+  );
+  if (!updated) throw new HttpError(409, 'Status changed elsewhere. Refresh and try again.');
+  res.json(updated);
+});
+
+router.patch('/:id/undo', async (req, res) => {
+  const application = await Application.findById(req.params.id);
+  if (!application) throw new HttpError(404, 'Application not found');
+
+  const history = application.statusHistory ?? [];
+  if (!history.length) throw new HttpError(422, 'No status change to undo');
+  const status = history[history.length - 1];
+
+  const updated = await Application.findOneAndUpdate(
+    { _id: application._id, status: application.status, statusHistory: history },
+    { $set: { status }, $pop: { statusHistory: 1 } },
     { returnDocument: 'after' },
   );
   if (!updated) throw new HttpError(409, 'Status changed elsewhere. Refresh and try again.');

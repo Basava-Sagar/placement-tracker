@@ -9,7 +9,15 @@ export default function StudentsPage() {
   const students = useApi('/students');
   const meta = useApi('/meta');
   const [editing, setEditing] = useState(null);
+  const [search, setSearch] = useState('');
+  const [branch, setBranch] = useState('');
   const { run, busy, error } = useAction();
+
+  const query = search.trim().toLowerCase();
+  const filteredStudents = (students.data ?? []).filter((student) =>
+    (!branch || student.branch === branch) &&
+    (!query || student.name.toLowerCase().includes(query) || student.usn.toLowerCase().includes(query))
+  );
 
   async function save(form) {
     if (editing) await api.put(`/students/${editing._id}`, form);
@@ -32,13 +40,32 @@ export default function StudentsPage() {
       <h1>Students</h1>
       <ErrorMessage message={students.error || meta.error || error} />
       {students.loading && <Loading />}
+      <div className="grid">
+        <label>Search
+          <input
+            type="search"
+            placeholder="Name or USN"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        {meta.data && (
+          <label>Branch
+            <select value={branch} onChange={(event) => setBranch(event.target.value)}>
+              <option value="">All branches</option>
+              {meta.data.branches.map((option) => <option key={option}>{option}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
       {students.data?.length === 0 && <p className="muted">No students yet. Add one below.</p>}
-      {students.data?.length > 0 && (
+      {students.data?.length > 0 && filteredStudents.length === 0 && <p className="muted">No matching students.</p>}
+      {filteredStudents.length > 0 && (
         <div className="table-wrap">
           <table>
             <thead><tr><th>Name</th><th>USN</th><th>Branch</th><th>CGPA</th><th>Backlogs</th><th /></tr></thead>
             <tbody>
-              {students.data.map((student) => (
+              {filteredStudents.map((student) => (
                 <tr key={student._id}>
                   <td>{student.name}</td>
                   <td>{student.usn}</td>

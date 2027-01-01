@@ -4,6 +4,12 @@ import { useApi } from '../api/useApi.js';
 import { ErrorMessage, Loading } from '../components/Status.jsx';
 import { useAction } from '../components/useAction.js';
 
+function csvValue(value) {
+  let text = String(value ?? '');
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
 export default function DrivePage() {
   const { id } = useParams();
   const drive = useApi(`/drives/${id}`);
@@ -11,6 +17,29 @@ export default function DrivePage() {
   const applications = useApi(`/applications?drive=${id}`);
   const meta = useApi('/meta');
   const { run, busy, error } = useAction();
+
+  function exportApplications() {
+    const rows = [
+      ['Student', 'USN', 'Branch', 'Status'],
+      ...applications.data.map((application) => [
+        application.student.name,
+        application.student.usn,
+        application.student.branch,
+        application.status,
+      ]),
+    ];
+    const csv = `\uFEFF${rows.map((row) => row.map(csvValue).join(',')).join('\r\n')}`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const company = drive.data.company.trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+    link.href = url;
+    link.download = `${company || 'drive'}-applications.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   const loadError = drive.error || eligibility.error || applications.error || meta.error;
   if (loadError) return <ErrorMessage message={loadError} />;
@@ -39,6 +68,13 @@ export default function DrivePage() {
       <ErrorMessage message={error} />
 
       <h2>Applications ({applications.data.length})</h2>
+      <button
+        className="secondary"
+        disabled={applications.data.length === 0}
+        onClick={exportApplications}
+      >
+        Export CSV
+      </button>
       {applications.data.length === 0 ? (
         <p className="muted">No applications yet.</p>
       ) : (
@@ -64,6 +100,15 @@ export default function DrivePage() {
                     ))}
                   </td>
                   <td>
+                    {application.statusHistory?.length > 0 && (
+                      <button
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() => change(() => api.patch(`/applications/${application._id}/undo`))}
+                      >
+                        Undo
+                      </button>
+                    )}
                     <button
                       className="danger"
                       disabled={busy}

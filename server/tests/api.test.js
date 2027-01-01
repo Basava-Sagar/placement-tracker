@@ -80,6 +80,25 @@ describe('applications', () => {
     }
     await api.patch(url).send({ status: 'Rejected' }).expect(422);
   });
+  test('undo restores the previous status and removes it from history', async () => {
+    const created = await api.post('/api/applications').send(await createPair()).expect(201);
+    const url = `/api/applications/${created.body._id}`;
+    assert.deepEqual(created.body.statusHistory, []);
+    await api.patch(`${url}/undo`).expect(422);
+
+    const shortlisted = await api.patch(`${url}/status`).send({ status: 'Shortlisted' }).expect(200);
+    assert.deepEqual(shortlisted.body.statusHistory, ['Applied']);
+    const interview = await api.patch(`${url}/status`).send({ status: 'Interview' }).expect(200);
+    assert.deepEqual(interview.body.statusHistory, ['Applied', 'Shortlisted']);
+
+    const undone = await api.patch(`${url}/undo`).expect(200);
+    assert.equal(undone.body.status, 'Shortlisted');
+    assert.deepEqual(undone.body.statusHistory, ['Applied']);
+    const undoneAgain = await api.patch(`${url}/undo`).expect(200);
+    assert.equal(undoneAgain.body.status, 'Applied');
+    assert.deepEqual(undoneAgain.body.statusHistory, []);
+    await api.patch(`${url}/undo`).expect(422);
+  });
   test('deleting a drive removes its applications', async () => {
     const pair = await createPair();
     await api.post('/api/applications').send(pair).expect(201);
