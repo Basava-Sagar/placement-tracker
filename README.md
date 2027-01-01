@@ -1,5 +1,7 @@
 # Placement Drive Tracker
 
+I'm a Student Placement Coordinator at my college, and I chose this problem because checking who is eligible for each company drive is a task close to my role.
+
 A MERN app for a college placement coordinator: record company drives, keep student eligibility data, and follow each application from **Applied** to **Selected** or **Rejected**. It replaces the manual spreadsheet step of checking who meets each company's CGPA, backlog and branch rules.
 
 ## Features
