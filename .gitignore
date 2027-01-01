@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.env
+*.log
+CODE0_TASKS.md

@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #1c2430; background: #f5f6f8; }
+header { display: flex; gap: 2rem; flex-wrap: wrap; padding: 1rem 2rem; background: #17324d; color: #fff; }
+nav { display: flex; gap: 1rem; }
+nav a { color: #cfe0f1; text-decoration: none; }
+nav a.active { color: #fff; border-bottom: 2px solid #fff; }
+main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid #e3e6ea; }
+.card { background: #fff; padding: 1.25rem; margin-top: 1.5rem; border-radius: 8px; }
+.card h2 { margin-top: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+input, select { padding: 0.5rem; border: 1px solid #c5ccd6; border-radius: 6px; font: inherit; }
+fieldset { margin: 1rem 0; border: 1px solid #e3e6ea; }
+.check { display: inline-flex; flex-direction: row; align-items: center; margin-right: 1rem; }
+button { padding: 0.45rem 0.8rem; margin-right: 0.4rem; border: 0; border-radius: 6px; background: #1d5fa7; color: #fff; cursor: pointer; }
+button.secondary { background: #e3e9f1; color: #17324d; }
+button.danger { background: #fbe5e5; color: #9b1c1c; }
+button:disabled { opacity: 0.5; cursor: wait; }
+.error { padding: 0.75rem; background: #fbe5e5; color: #9b1c1c; border-radius: 6px; }
+.muted { color: #66707d; }
+.badge { padding: 0.15rem 0.5rem; border-radius: 99px; background: #e3e9f1; font-size: 0.85rem; }
+.badge.Selected { background: #dcf3e2; color: #166534; }
+.badge.Rejected { background: #fbe5e5; color: #9b1c1c; }
